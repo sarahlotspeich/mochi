@@ -17,6 +17,7 @@ Our implementation of the health disparities methods in the paper rely on the fo
 # Run once: install.packages(c("dplyr", "ggplot2", "latex2exp", "scales"))
 library(dplyr) ## for data wrangling
 library(ggplot2) ## for plots 
+library(patchwork) ## for combined plots
 library(latex2exp) ## for LaTeX in plots
 library(scales) ## for percent labels in plots
 library(rineq) ## for calculating concentration indices
@@ -98,33 +99,58 @@ ehr_food |>
 
 ## Exploratory Data Analysis 
 
-```{r}
-ehr_food |> 
+```{r, fig.width = 7, fig.height = 7}
+scatter_x <- ehr_food |> 
   ggplot(aes(x = MAP_PROXIMITY, y = STRAIGHT_PROXIMITY)) + 
-  geom_point() + 
-  geom_smooth(se = FALSE) + 
+  geom_point(alpha = 0.25) + 
+  geom_smooth(color = "#5B8FE8", se = FALSE) + 
+  geom_abline(intercept = 0, slope = 1, color = "#E85362FF", linetype = "dashed") + 
   coord_equal() + 
-  theme_minimal(base_size = 14) + 
-  labs(x = TeX("Map-Based Proximity $X$"), 
-       y = TeX("Straight-Line Proximity $X^*$"))
+  theme_minimal(base_size = 16) +
+  theme(axis.title = element_text(face = "bold")) + 
+  labs(x = TeX("Map-Based Proximity $X$", bold = TRUE), 
+       y = TeX("Straight-Line Proximity $X^*$", bold = TRUE)) + 
+  xlim(c(0, 15.5)) + 
+  ylim(c(0, 15.5))
 ```
 
 ```{r}
-ehr_food |> 
+# Model X ~ X* 
+lm(formula = MAP_PROXIMITY ~ STRAIGHT_PROXIMITY, 
+   data = ehr_food)
+```
+
+```{r, fig.width = 7, fig.height = 7}
+scatter_r <- ehr_food |> 
   ggplot(aes(x = MAP_RANK, y = STRAIGHT_RANK)) + 
-  geom_point() + 
-  geom_smooth(se = FALSE) + 
+  geom_point(alpha = 0.25) + 
+  geom_smooth(color = "#5B8FE8", se = FALSE) + 
+  geom_abline(intercept = 0, slope = 1, color = "#E85362FF", linetype = "dashed") + 
   coord_equal() + 
-  theme_minimal(base_size = 14) + 
-  labs(x = TeX("Fractional Rank $R$ Based on Map-Based Proximity $X$"), 
-       y = TeX("Fractional Rank $R^*$ Based on Straight-Line Proximity $X^*$"))
+  theme_minimal(base_size = 16) +
+  theme(axis.title = element_text(face = "bold")) + 
+  labs(x = TeX("Fractional Rank $R$ Based on $X$", bold = TRUE), 
+       y = TeX("Fractional Rank $R^*$ Based on $X^*$", bold = TRUE))
+```
+
+```{r}
+# Model X ~ X* 
+lm(formula = MAP_RANK ~ STRAIGHT_RANK, 
+   data = ehr_food)
+```
+
+```{r, fig.height = 7, fig.width = 10}
+scatter_x + scatter_r #+
+  #plot_annotation(tag_levels = 'A', 
+  #                theme = theme(plot.tag = element_text(face = "bold", size = 16))) 
+ggsave("~/Documents/mochi/figures/ehr_analysis_scatters.png", width = 10, height = 5, units = "in")
 ```
 
 ## Analysis 
 
 ### Concentration Curves
 
-```{r}
+```{r, fig.width = 7, fig.height = 7}
 ehr_food |> 
   ggplot() +
   geom_concentration(aes(x = MAP_PROXIMITY, y = HBA1C, color = "Driving Distance\n(Error-Free)"), 
@@ -132,15 +158,17 @@ ehr_food |>
   geom_concentration(aes(x = STRAIGHT_PROXIMITY, y = HBA1C, color = "Haversine Distance\n(Error-Prone)"), 
                       rank_ascend = FALSE, round_rank = 0) +
   geom_abline(slope = 1, intercept = 0, linetype = 2) +
-  scale_color_manual(values = c("Driving Distance\n(Error-Free)" = "#39558CFF", 
+  scale_color_manual(values = c("Driving Distance\n(Error-Free)" = "#5B8FE8", 
                                 "Haversine Distance\n(Error-Prone)" = "#E85362FF"), 
                      name = "Proximity Based on") +
   coord_equal() +
-  theme_minimal() +
+  theme_minimal(base_size = 16) +
   labs(x = "Cumulative Proportion of Patients\n(Ranked by Proximity)",
        y = "Cumulative Proportion of Hemoglobin A1c") + 
   theme(axis.title = element_text(face = "bold"), 
-        legend.title = element_text(face = "bold")) + 
+        legend.title = element_text(face = "bold"), 
+        legend.position = c(0.73, 0.16), 
+        legend.background = element_rect(fill = "white", color = "black")) + 
   scale_x_continuous(labels = label_percent()) + 
   scale_y_continuous(labels = label_percent())
 ```
@@ -164,6 +192,7 @@ summary(ci_map)
 ```
 
 ### MOCHI-Estimated Concentration Indices
+
 ```{r}
 set.seed(24)
 
