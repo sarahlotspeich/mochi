@@ -4,6 +4,7 @@
 #'
 #' @param var_exposure scalar for the variance of the exposure. Default is \code{var_exposure = 0.6}. 
 #' @param var_error scalar for the variance of the errors in the exposure. Default is \code{var_error = 1}. 
+#' @param one_sided error logical for whether the measurement error should only underestimate the exposure. Default is \code{one_sided_error = FALSE} (both over- and underestimation). 
 #' @param diff_exposure_error logical for whether the measurement error should have its mean based on the exposure. Default is \code{diff_exposure_error = FALSE} (independence, classical measurement error).
 #' @param diff_exposure_error_mult optional, if \code{diff_exposure_error = TRUE}, scalar for the multiplier in the mean of the errors. Default is \code{diff_exposure_error_mult = 1}, which centers the measurement errors at the exposure. 
 #' @param approx_disparity scalar for the approximate concentration index underlying the error-free exposure and outcome. Default is \code{approx_disparity = -0.5}.
@@ -11,8 +12,9 @@
 #' @param val_prop scalar for proportion of \code{n} to be sampled for the validation study (via simple random sampling). Default is \code{val_prop = 0.1}. 
 #' @return a dataframe
 #' @export
+#' @importFrom truncnorm rtruncnorm
 #' 
-sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, diff_exposure_error = FALSE, diff_exposure_error_mult = 1, approx_disparity = -0.5, n = 1000, val_prop = 0.1) {
+sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, one_sided_error = FALSE, diff_exposure_error = FALSE, diff_exposure_error_mult = 1, approx_disparity = -0.5, n = 1000, val_prop = 0.1) {
   # Get beta0/beta1 params from approx_disparity 
   if (approx_disparity == -0.5) {
     beta0 <- 2.5
@@ -31,9 +33,18 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, diff_exposure_erro
              sd = sqrt(var_exposure)) 
   
   # Simulate measurement error for disadvantage
-  U <- rnorm(n = n, 
-             mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), 
-             sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure))) 
+  if (one_sided_error) {
+    U <- rtruncnorm(n = n, 
+                    a = -X, 
+                    b = 0, 
+                    mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), , 
+                    sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure)))
+    
+  } else {
+    U <- rnorm(n = n, 
+               mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), 
+               sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure)))  
+  }
 
   # Error-free fractional rank
   R <- (rank(X) - 1) / n + 1 / (2 * n)

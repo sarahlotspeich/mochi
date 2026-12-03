@@ -3,3 +3,4 @@
 export(delta_method_se)
 export(mochi)
 export(sim_mochi_data)
+importFrom(truncnorm,rtruncnorm)

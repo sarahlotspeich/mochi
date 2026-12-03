@@ -7,6 +7,7 @@
 sim_mochi_data(
   var_error = 1,
   var_exposure = 0.6,
+  one_sided_error = FALSE,
   diff_exposure_error = FALSE,
   diff_exposure_error_mult = 1,
   approx_disparity = -0.5,
@@ -28,6 +29,8 @@ sim_mochi_data(
 \item{n}{scalar for total sample size generated. Default is \code{n = 1000}.}
 
 \item{val_prop}{scalar for proportion of \code{n} to be sampled for the validation study (via simple random sampling). Default is \code{val_prop = 0.1}.}
+
+\item{one_sided}{error logical for whether the measurement error should only underestimate the exposure. Default is \code{one_sided_error = FALSE} (both over- and underestimation).}
 }
 \value{
 a dataframe
