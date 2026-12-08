@@ -37,7 +37,7 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, one_sided_error = 
     U <- rtruncnorm(n = n, 
                     a = -X, 
                     b = 0, 
-                    mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), , 
+                    mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), 
                     sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure)))
     
   } else {
