@@ -4,6 +4,7 @@
 #'
 #' @param var_exposure scalar for the variance of the exposure. Default is \code{var_exposure = 0.6}. 
 #' @param var_error scalar for the variance of the errors in the exposure. Default is \code{var_error = 1}. 
+#' @param skew_exposure_shape optional, if right-skewed disadvantage is desired, scalar for the shape of the gamma distribution. Default is \code{skew_exposure_shape = NULL} (symmetric disadvantage).
 #' @param one_sided error logical for whether the measurement error should only underestimate the exposure. Default is \code{one_sided_error = FALSE} (both over- and underestimation). 
 #' @param diff_exposure_error logical for whether the measurement error should have its mean based on the exposure. Default is \code{diff_exposure_error = FALSE} (independence, classical measurement error).
 #' @param diff_exposure_error_mult optional, if \code{diff_exposure_error = TRUE}, scalar for the multiplier in the mean of the errors. Default is \code{diff_exposure_error_mult = 1}, which centers the measurement errors at the exposure. 
@@ -14,23 +15,38 @@
 #' @export
 #' @importFrom truncnorm rtruncnorm
 #' 
-sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, one_sided_error = FALSE, diff_exposure_error = FALSE, diff_exposure_error_mult = 1, approx_disparity = -0.5, n = 1000, val_prop = 0.1) {
+sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shape = NULL, one_sided_error = FALSE, diff_exposure_error = FALSE, diff_exposure_error_mult = 1, approx_disparity = -0.5, n = 1000, val_prop = 0.1) {
   # Get beta0/beta1 params from approx_disparity 
-  if (approx_disparity == -0.5) {
-    beta0 <- 2.5
-    beta1 <- -3
-  } else if (approx_disparity == 0) {
-    beta0 <- 3
-    beta1 <- 0
-  } else if (approx_disparity == 0.5) {
-    beta0 <- -0.5
-    beta1 <- 3
+  if (!is.null(skew_exposure_shape)) {
+    beta0 <- 0
+    if (approx_disparity == -0.5) {
+      beta1 <- -3.6
+    } else if (approx_disparity == 0) {
+      beta1 <- 0
+    } else if (approx_disparity == 0.5) {
+      beta1 <- 3.6
+    }
+    # Simulate error-free disadvantage
+    X <- rgamma(n = n, 
+                shape = skew_exposure_shape, 
+                scale = 5)
+  } else {
+    # Choose beta0/beta1 based on approx_disparity
+    if (approx_disparity == -0.5) {
+      beta0 <- 2.5
+      beta1 <- -3
+    } else if (approx_disparity == 0) {
+      beta0 <- 3
+      beta1 <- 0
+    } else if (approx_disparity == 0.5) {
+      beta0 <- -0.5
+      beta1 <- 3
+    }
+    # Simulate error-free disadvantage
+    X <- rnorm(n = n, 
+               mean = 1.8, 
+               sd = sqrt(var_exposure)) 
   }
-  
-  # Simulate error-free disadvantage
-  X <- rnorm(n = n, 
-             mean = 1.8, 
-             sd = sqrt(var_exposure)) 
   
   # Simulate measurement error for disadvantage
   if (one_sided_error) {
@@ -45,22 +61,20 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, one_sided_error = 
                mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), 
                sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure)))  
   }
-
+  
   # Error-free fractional rank
   R <- (rank(X) - 1) / n + 1 / (2 * n)
-
+  
   # Health outcome | Fractional rank of true proximity
-  eps <- rnorm(n = n, mean = 0, sd = 1)
-  Y <- beta0 + beta1 * R + eps
-  Ybin <- as.numeric(Y >= median(Y)) ## Ybin = 1 if Y > median and = 0 otherwise
-
+  Y <- rlnorm(n = n, meanlog = beta0 + beta1 * R, sdlog = 1)
+  
   # Error-prone disadvantage
   Xstar <- X + U
-
+  
   # Error-prone fractional rank
   Rstar <- (rank(Xstar) - 1) / n + 1 / (2 * n)
   W <- Rstar - R
-
+  
   dat <- data.frame(Y, X, R, U, Xstar, Rstar, W)
   
   # Partially validate (SRS)
