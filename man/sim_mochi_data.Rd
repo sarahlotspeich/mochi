@@ -7,6 +7,7 @@
 sim_mochi_data(
   var_error = 1,
   var_exposure = 0.6,
+  skew_exposure_shape = NULL,
   one_sided_error = FALSE,
   diff_exposure_error = FALSE,
   diff_exposure_error_mult = 1,
@@ -19,6 +20,8 @@ sim_mochi_data(
 \item{var_error}{scalar for the variance of the errors in the exposure. Default is \code{var_error = 1}.}
 
 \item{var_exposure}{scalar for the variance of the exposure. Default is \code{var_exposure = 0.6}.}
+
+\item{skew_exposure_shape}{optional, if right-skewed disadvantage is desired, scalar for the shape of the gamma distribution. Default is \code{skew_exposure_shape = NULL} (symmetric disadvantage).}
 
 \item{diff_exposure_error}{logical for whether the measurement error should have its mean based on the exposure. Default is \code{diff_exposure_error = FALSE} (independence, classical measurement error).}
 
