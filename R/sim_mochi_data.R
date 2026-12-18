@@ -41,9 +41,9 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shap
   R <- (rank(X) - 1) / n + 1 / (2 * n)
   
   # Health outcome | Fractional rank of true proximity
-  Y <- rlnorm(n = n, meanlog = beta0 + beta1 * R, sdlog = 1)
-  
-  
+  Y <- rlnorm(n = n, 
+              meanlog = beta0 + beta1 * R, 
+              sdlog = 1)
   
   # Error-prone disadvantage
   if (!is.null(mult_error_interval)) {
