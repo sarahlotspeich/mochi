@@ -3,11 +3,10 @@
 #' This function returns a dataframe with all columns needed to apply the \code{mochi} function.
 #'
 #' @param var_exposure scalar for the variance of the exposure. Default is \code{var_exposure = 0.6}. 
-#' @param var_error scalar for the variance of the errors in the exposure. Default is \code{var_error = 1}. 
+#' @param var_error scalar for the variance of the additive errors in the exposure. Default is \code{var_error = 1}. 
 #' @param skew_exposure_shape optional, if right-skewed exposure is desired, scalar for the shape of the gamma distribution. Default is \code{skew_exposure_shape = NULL} (symmetric exposure).
 #' @param one_sided error logical for whether the measurement error should only underestimate the exposure. Default is \code{one_sided_error = FALSE} (both over- and underestimation). 
-#' @param diff_exposure_error logical for whether the measurement error should have its mean based on the exposure. Default is \code{diff_exposure_error = FALSE} (independence, classical measurement error).
-#' @param diff_exposure_error_mult optional, if \code{diff_exposure_error = TRUE}, scalar for the multiplier in the mean of the errors. Default is \code{diff_exposure_error_mult = 1}, which centers the measurement errors at the exposure. 
+#' @param mult_error_interval vector for the minimum and maximum of the multiplicative errors in the exposure. Default is \code{mult_error_interval = NULL} (additive errors). 
 #' @param approx_disparity scalar for the approximate concentration index underlying the error-free exposure and outcome. Default is \code{approx_disparity = -0.5}.
 #' @param n scalar for total sample size generated. Default is \code{n = 1000}. 
 #' @param val_prop scalar for proportion of \code{n} to be sampled for the validation study (via simple random sampling). Default is \code{val_prop = 0.1}. 
@@ -15,7 +14,7 @@
 #' @export
 #' @importFrom truncnorm rtruncnorm
 #' 
-sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shape = NULL, one_sided_error = FALSE, diff_exposure_error = FALSE, diff_exposure_error_mult = 1, approx_disparity = -0.5, n = 1000, val_prop = 0.1) {
+sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shape = NULL, one_sided_error = FALSE, mult_error_interval = NULL, approx_disparity = -0.5, n = 1000, val_prop = 0.1) {
   # Get beta0/beta1 params from approx_disparity 
   beta0 <- 0
   if (approx_disparity == -0.5) {
@@ -38,28 +37,39 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shap
                 sdlog = sqrt(var_exposure)) 
   }
   
-  # Simulate measurement error for disadvantage
-  if (one_sided_error) {
-    U <- rtruncnorm(n = n, 
-                    a = -X, 
-                    b = 0, 
-                    mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), 
-                    sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure)))
-    
-  } else {
-    U <- rnorm(n = n, 
-               mean = as.numeric(diff_exposure_error) * (- diff_exposure_error_mult * X), 
-               sd = sqrt(var_error - as.numeric(diff_exposure_error) * (diff_exposure_error_mult ^ 2 * var_exposure)))  
-  }
-  
   # Error-free fractional rank
   R <- (rank(X) - 1) / n + 1 / (2 * n)
   
   # Health outcome | Fractional rank of true proximity
   Y <- rlnorm(n = n, meanlog = beta0 + beta1 * R, sdlog = 1)
   
+  
+  
   # Error-prone disadvantage
-  Xstar <- X + U
+  if (!is.null(mult_error_interval)) {
+    ## Simulate measurement error for disadvantage
+    U <- runif(n = n, 
+               min = mult_error_interval[1], 
+               max = mult_error_interval[2])
+    ## Multiply error into true disadvantage 
+    Xstar <- X * U 
+  } else {
+    ## Simulate measurement error for disadvantage
+    if (one_sided_error) {
+      U <- rtruncnorm(n = n, 
+                      a = -X, 
+                      b = 0, 
+                      mean = 0, 
+                      sd = sqrt(var_error))
+      
+    } else {
+      U <- rnorm(n = n, 
+                 mean = 0, 
+                 sd = sqrt(var_error))  
+    }
+    ## Add error to true disadvantage 
+    Xstar <- X + U  
+  }
   
   # Error-prone fractional rank
   Rstar <- (rank(Xstar) - 1) / n + 1 / (2 * n)

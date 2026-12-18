@@ -9,23 +9,20 @@ sim_mochi_data(
   var_exposure = 0.6,
   skew_exposure_shape = NULL,
   one_sided_error = FALSE,
-  diff_exposure_error = FALSE,
-  diff_exposure_error_mult = 1,
+  mult_error_interval = NULL,
   approx_disparity = -0.5,
   n = 1000,
   val_prop = 0.1
 )
 }
 \arguments{
-\item{var_error}{scalar for the variance of the errors in the exposure. Default is \code{var_error = 1}.}
+\item{var_error}{scalar for the variance of the additive errors in the exposure. Default is \code{var_error = 1}.}
 
 \item{var_exposure}{scalar for the variance of the exposure. Default is \code{var_exposure = 0.6}.}
 
 \item{skew_exposure_shape}{optional, if right-skewed exposure is desired, scalar for the shape of the gamma distribution. Default is \code{skew_exposure_shape = NULL} (symmetric exposure).}
 
-\item{diff_exposure_error}{logical for whether the measurement error should have its mean based on the exposure. Default is \code{diff_exposure_error = FALSE} (independence, classical measurement error).}
-
-\item{diff_exposure_error_mult}{optional, if \code{diff_exposure_error = TRUE}, scalar for the multiplier in the mean of the errors. Default is \code{diff_exposure_error_mult = 1}, which centers the measurement errors at the exposure.}
+\item{mult_error_interval}{vector for the minimum and maximum of the multiplicative errors in the exposure. Default is \code{mult_error_interval = NULL} (additive errors).}
 
 \item{approx_disparity}{scalar for the approximate concentration index underlying the error-free exposure and outcome. Default is \code{approx_disparity = -0.5}.}
 
