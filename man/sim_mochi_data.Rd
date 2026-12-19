@@ -10,7 +10,9 @@ sim_mochi_data(
   skew_exposure_shape = NULL,
   one_sided_error = FALSE,
   mult_error_interval = NULL,
-  approx_disparity = -0.5,
+  approx_disparity = NULL,
+  beta0 = NULL,
+  beta1 = NULL,
   n = 1000,
   val_prop = 0.1
 )
@@ -24,7 +26,11 @@ sim_mochi_data(
 
 \item{mult_error_interval}{vector for the minimum and maximum of the multiplicative errors in the exposure. Default is \code{mult_error_interval = NULL} (additive errors).}
 
-\item{approx_disparity}{scalar for the approximate concentration index underlying the error-free exposure and outcome. Default is \code{approx_disparity = -0.5}.}
+\item{approx_disparity}{scalar for the approximate concentration index underlying the error-free exposure and outcome.}
+
+\item{beta0}{optional, scalar for the intercept in the outcome model. Can be specified along with \code{beta1} instead of \code{approx_disparity}.}
+
+\item{beta1}{optional, scalar for the slope on fractional rank in the outcome model. Can be specified along with \code{beta0} instead of \code{approx_disparity}.}
 
 \item{n}{scalar for total sample size generated. Default is \code{n = 1000}.}
 
