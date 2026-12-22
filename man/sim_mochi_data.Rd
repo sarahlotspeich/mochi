@@ -11,8 +11,8 @@ sim_mochi_data(
   one_sided_error = FALSE,
   mult_error_interval = NULL,
   approx_disparity = NULL,
-  beta0 = NULL,
-  beta1 = NULL,
+  alpha0 = NULL,
+  alpha1 = NULL,
   n = 1000,
   val_prop = 0.1
 )
@@ -28,9 +28,9 @@ sim_mochi_data(
 
 \item{approx_disparity}{scalar for the approximate concentration index underlying the error-free exposure and outcome.}
 
-\item{beta0}{optional, scalar for the intercept in the outcome model. Can be specified along with \code{beta1} instead of \code{approx_disparity}.}
+\item{alpha0}{optional, scalar for the intercept in the outcome model. Can be specified along with \code{alpha1} instead of \code{approx_disparity}.}
 
-\item{beta1}{optional, scalar for the slope on fractional rank in the outcome model. Can be specified along with \code{beta0} instead of \code{approx_disparity}.}
+\item{alpha1}{optional, scalar for the slope on fractional rank in the outcome model. Can be specified along with \code{alpha0} instead of \code{approx_disparity}.}
 
 \item{n}{scalar for total sample size generated. Default is \code{n = 1000}.}
 
