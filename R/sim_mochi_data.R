@@ -36,20 +36,15 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shap
                 shape = skew_exposure_shape, 
                 scale = 5)
   } else { # From a log-normal, if not
-    X <- rlnorm(n = n, 
-                meanlog = 1.8, 
-                sdlog = sqrt(var_exposure)) 
+    X <- rnorm(n = n, 
+               mean = 1.8, 
+               sd = sqrt(var_exposure)) 
   }
   
   # Error-free fractional rank
   R <- (rank(X) - 1) / n + 1 / (2 * n)
   
   # Health outcome | Fractional rank of true proximity
-  # Y <- rtruncnorm(n = n, 
-  #                 a = 0, 
-  #                 b = Inf, 
-  #                 mean = beta0 + beta1 * R, 
-  #                 sd = 1)
   Y <- rlnorm(n = n,
               meanlog = beta0 + beta1 * R,
               sdlog = 1)
