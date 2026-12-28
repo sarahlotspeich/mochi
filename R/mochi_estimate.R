@@ -40,15 +40,15 @@ mochi_estimate = function(outcome, unval_exposure, val_exposure, return_naive, r
   varR_cc <- var(rank_cc)
   fit_ci_cc <- lm(outcome_cc ~ rank_cc)
   beta1_hat_cc <- fit_ci_cc$coefficients[2]
-  resid_cc <- residuals(fit_ci_cc)
+  resid_cc <- as.numeric(residuals(fit_ci_cc))
   ci_premult <- 2 * varR_cc / mu_hat_cc
   ci_cc <- as.numeric(ci_premult * beta1_hat_cc) ## Complete-case CI
   
   ## Moment-based: Divide naive by estimate of bias factor
-  covEpsW <- cov(resid_cc, Wval, use = "complete.obs") ## Cov(epsilon,W)
+  covEpsW <- cov(resid_cc, Wval[V], use = "complete.obs") ## Cov(epsilon,W)
   muY <- mean(outcome) ## E(Y)
   omegahat <- covEpsW / muY
-  ci_xmb <- as.numeric((ci_xstar - muY) / lambdahat_varRval)
+  ci_xmb <- as.numeric((ci_xstar - omegahat) / lambdahat_varRval)
   
   # Return estimates
   if (return_naive) {
