@@ -108,6 +108,10 @@ mochi <- function(outcome, unval_exposure, val_exposure, return_naive = FALSE, r
         )
       )
     } else if (return_cc) {
+      ## Calculate Wald-type confidence intervals for complete-case
+      z <- qnorm(p = (1 - conf_level) / 2, lower.tail = TRUE) ### critical value
+      lb_ci_cc <- c_hat[["ci_cc"]] - z * c_hat[["se_ci_cc"]]
+      ub_ci_cc <- c_hat[["ci_cc"]] + z * c_hat[["se_ci_cc"]]
       return(
         list(
           ci_moment = c_hat[["ci_moment"]],
