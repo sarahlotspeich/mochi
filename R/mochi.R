@@ -49,8 +49,11 @@ mochi <- function(outcome, unval_exposure, val_exposure, return_naive = FALSE, r
       }
       ## Calculate standard error from vector using jacknife formula
       se <- sqrt((n - 1) / n * sum((jack_ci_mb - mean(jack_ci_mb)) ^ 2))
-      lb <- quantile(x = jack_ci_mb, probs = (1 - conf_level) / 2)
-      ub <- quantile(x = jack_ci_mb, probs = (1 - (1 - conf_level) / 2))
+      z <- qnorm(p = (1 - conf_level) / 2, lower.tail = TRUE) ### critical value
+      lb <- c_hat[["ci_moment"]] - z * se
+      ub <- c_hat[["ci_moment"]] + z * se
+      # lb <- quantile(x = jack_ci_mb, probs = (1 - conf_level) / 2)
+      # ub <- quantile(x = jack_ci_mb, probs = (1 - (1 - conf_level) / 2))
     } else {
       n <- length(outcome) ## total number of observations
       nv <- sum(!is.na(val_exposure)) ## number of validated observations
@@ -87,6 +90,10 @@ mochi <- function(outcome, unval_exposure, val_exposure, return_naive = FALSE, r
     lb_ci_naive <- c_hat[["ci_naive"]] - 1.96 * c_hat[["se_ci_naive"]]
     ub_ci_naive <- c_hat[["ci_naive"]] + 1.96 * c_hat[["se_ci_naive"]]
     if (return_cc) {
+      ## Calculate Wald-type confidence intervals for complete-case
+      z <- qnorm(p = (1 - conf_level) / 2, lower.tail = TRUE) ### critical value
+      lb_ci_cc <- c_hat[["ci_cc"]] - z * c_hat[["se_ci_cc"]]
+      ub_ci_cc <- c_hat[["ci_cc"]] + z * c_hat[["se_ci_cc"]]
       return(
         list(
           ci_moment = c_hat[["ci_moment"]],
@@ -97,7 +104,7 @@ mochi <- function(outcome, unval_exposure, val_exposure, return_naive = FALSE, r
           confint_ci_naive = c(lb_ci_naive, ub_ci_naive),
           ci_cc = c_hat[["ci_cc"]], 
           se_ci_cc = c_hat[["se_ci_cc"]],
-          confint_ci_cc = c(c_hat[["lb_ci_cc"]], c_hat[["ub_ci_cc"]])
+          confint_ci_cc = c(lb_ci_cc, ub_ci_cc)
         )
       )
     } else if (return_cc) {
@@ -108,7 +115,7 @@ mochi <- function(outcome, unval_exposure, val_exposure, return_naive = FALSE, r
           confint_ci_moment = c(lb, ub), 
           ci_cc = c_hat[["ci_cc"]], 
           se_ci_cc = c_hat[["se_ci_cc"]],
-          confint_ci_cc = c(c_hat[["lb_ci_cc"]], c_hat[["ub_ci_cc"]])
+          confint_ci_cc = c(lb_ci_cc, ub_ci_cc)
         )
       )
     } else {
