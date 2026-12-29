@@ -47,7 +47,7 @@ mochi_estimate = function(outcome, unval_exposure, val_exposure, return_naive, r
   ## Moment-based: Divide naive by estimate of bias factor
   covEpsW <- cov(resid_cc, Wval[V], use = "complete.obs") ## Cov(epsilon,W)
   muY <- mean(outcome) ## E(Y)
-  omegahat <- covEpsW / muY
+  omegahat <- 2 * covEpsW / muY
   ci_xmb <- as.numeric((ci_xstar - omegahat) / lambdahat_varRval)
   
   # Return estimates
