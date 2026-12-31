@@ -8,27 +8,21 @@
 #' @param one_sided error logical for whether the measurement error should only underestimate the exposure. Default is \code{one_sided_error = FALSE} (both over- and underestimation). 
 #' @param mult_error_interval vector for the minimum and maximum of the multiplicative errors in the exposure. Default is \code{mult_error_interval = NULL} (additive errors). 
 #' @param approx_disparity scalar for the approximate concentration index underlying the error-free exposure and outcome. 
-#' @param alpha0 optional, scalar for the intercept in the outcome model. Can be specified along with \code{alpha1} instead of \code{approx_disparity}.
-#' @param alpha1 optional, scalar for the slope on fractional rank in the outcome model. Can be specified along with \code{alpha0} instead of \code{approx_disparity}.
+#' @param beta0 optional, scalar for the intercept in the outcome model. Can be specified along with \code{beta1} instead of \code{approx_disparity}.
+#' @param beta1 optional, scalar for the slope on fractional rank in the outcome model. Can be specified along with \code{beta0} instead of \code{approx_disparity}.
 #' @param n scalar for total sample size generated. Default is \code{n = 1000}. 
 #' @param val_prop scalar for proportion of \code{n} to be sampled for the validation study (via simple random sampling). Default is \code{val_prop = 0.1}. 
+#' @param dist_outcome string for the assumed distribution of the health outcome. Default is \code{dist_outcome = "normal"}.
+#' @param var_outcome scalar for the conditional variance of the health outcome given the fractional ranks. Default is \code{var_outcome = 0.01}.
 #' @return a dataframe
 #' @export
 #' @importFrom truncnorm rtruncnorm
 #' 
-sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shape = NULL, one_sided_error = FALSE, mult_error_interval = NULL, approx_disparity = NULL, alpha0 = NULL, alpha1 = NULL, n = 1000, val_prop = 0.1) {
-  # Get alpha0/alpha1 params from approx_disparity 
+sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shape = NULL, one_sided_error = FALSE, mult_error_interval = NULL, approx_disparity = NULL, beta0 = NULL, beta1 = NULL, n = 1000, val_prop = 0.1, dist_outcome = "normal", var_outcome = 0.01) {
+  # Get beta0/beta1 params from approx_disparity 
   if (!is.null(approx_disparity)) {
-    if (approx_disparity == -0.5) {
-      alpha0 <- 0
-      alpha1 <- -3.6
-    } else if (approx_disparity == 0) {
-      alpha0 <- 0
-      alpha1 <- 0
-    } else if (approx_disparity == 0.5) {
-      alpha0 <- 0
-      alpha1 <- 3.6
-    }
+    beta1 <- 6 * approx_disparity
+    beta0 <- 1 - beta1 / 2
   }
   
   # Simulate error-free disadvantage
@@ -37,9 +31,9 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shap
     X <- rgamma(n = n, 
                 shape = skew_exposure_shape, 
                 scale = 5)
-  } else { # From a log-normal, if not
+  } else { # From a normal, if not
     X <- rnorm(n = n, 
-               mean = 1.8, 
+               mean = 4, 
                sd = sqrt(var_exposure)) 
   }
   
@@ -47,9 +41,11 @@ sim_mochi_data <- function(var_error = 1, var_exposure = 0.6, skew_exposure_shap
   R <- (rank(X) - 1) / n + 1 / (2 * n)
   
   # Health outcome | Fractional rank of true proximity
-  Y <- rlnorm(n = n,
-              meanlog = alpha0 + alpha1 * X,
-              sdlog = 1)
+  if (dist_outcome == "normal") {
+    Y <- rnorm(n = n,
+               mean = beta0 + beta1 * R,
+               sd = sqrt(var_outcome))
+  } 
   
   # Error-prone disadvantage
   if (!is.null(mult_error_interval)) {
